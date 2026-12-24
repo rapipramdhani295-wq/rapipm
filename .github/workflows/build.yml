@@ -18,12 +18,16 @@ jobs:
         with:
           gradle-version: '8.7'
       - name: Ekstrak proyek
-        run: unzip -q SAForge.zip
+        run: |
+          ls -la
+          for z in *.zip; do unzip -q -o "$z"; done
+          S=$(find . -name settings.gradle -not -path './.git/*' | head -1)
+          echo "PROJ=$(dirname "$S")" >> "$GITHUB_ENV"
       - name: Build APK
-        working-directory: SAForge
-        run: gradle assembleDebug --no-daemon
+        working-directory: ${{ env.PROJ }}
+        run: gradle assembleDebug --no-daemon --stacktrace
       - name: Simpan hasil
-        run: cp SAForge/app/build/outputs/apk/debug/app-debug.apk SA_Forge_3D.apk
+        run: cp "$PROJ/app/build/outputs/apk/debug/app-debug.apk" SA_Forge_3D.apk
       - uses: actions/upload-artifact@v4
         with:
           name: SA_Forge_3D-apk
